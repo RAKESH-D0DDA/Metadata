@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Metadata
+Comment=Edit local music tags, covers and lyrics
+Exec=metadata-editor %F
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;AudioVideoEditing;
+MimeType=audio/mpeg;audio/flac;audio/mp4;
