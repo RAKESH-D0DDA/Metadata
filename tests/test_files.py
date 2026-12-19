@@ -55,7 +55,7 @@ def test_full_roundtrip(track):
     mode = t.path.stat().st_mode
     payload = stream_hash(t.path)
     data = {
-        "title": "వెన్నెల",
+        "title": "Clair de lune",
         "artists": ("SG", "AK", "SP"),
         "album": "Moon",
         "albumartist": "Example",
@@ -66,8 +66,8 @@ def test_full_roundtrip(track):
         "total": "4",
         "genre": "Veturi",
         "date": "2026-05-18",
-        "language": "tel",
-        "plain": "తెలుగు\nTwo",
+        "language": "fra",
+        "plain": "音楽\nTwo",
         "cover": art(),
     }
     t.clear()
@@ -100,7 +100,7 @@ def test_full_roundtrip(track):
 
 def test_lyrics(track):
     t = track
-    lrc = "[00:00.250]రాత్రి\n[00:00.300]Test"
+    lrc = "[00:00.250]Nuit\n[00:00.300]Test"
     t.set("synced", lrc)
     t.set("plain", "line 1")
     if t.path.suffix != ".mp3":
@@ -266,7 +266,7 @@ def test_bad_track(track):
 def test_other_id3_lyrics(tmp_path):
     p = make(tmp_path / "test.mp3")
     a = open_audio(p)
-    for lang in ["tel", "eng"]:
+    for lang in ["fra", "eng"]:
         a.tags.add(id3.USLT(lang=lang, text="Sample " + lang, encoding=3, desc="verse"))
     a.save()
     t = Track.load(p)

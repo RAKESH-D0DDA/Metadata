@@ -168,8 +168,8 @@ def test_import_and_export(editor, tmp_path, monkeypatch):
     p = make(tmp_path / "base.mp3")
     w.add([p])
     for key, ext, lyrics in [
-        ("plain", ".txt", "వెన్నెల\nSecond line"),
-        ("synced", ".lrc", "[00:00.010]వెన్నెల\n[00:00.210]Second line"),
+        ("plain", ".txt", "Clair de lune\nSecond line"),
+        ("synced", ".lrc", "[00:00.010]Clair de lune\n[00:00.210]Second line"),
     ]:
         source = tmp_path / ("incoming" + ext)
         source.write_text(lyrics)
@@ -191,7 +191,7 @@ def test_import_and_export(editor, tmp_path, monkeypatch):
     assert not w.errors
     assert Track.load(p).value("synced") == lyrics
     w.tab("plain")
-    assert w.lyrics.toPlainText().startswith("వెన్నెల")
+    assert w.lyrics.toPlainText().startswith("Clair de lune")
 
 
 def test_selection_drafts(editor, tmp_path):
@@ -208,16 +208,24 @@ def test_selection_drafts(editor, tmp_path):
     assert w.list.item(0).text(0).endswith("0.flac")
 
 
-def test_bundled_examples(editor, tmp_path):
-    from pathlib import Path
-    from shutil import copyfile
-
-    root = Path(__file__).resolve().parents[1] / "examples"
-    paths = [copyfile(p, tmp_path / p.name) for p in sorted(root.glob("0*"))]
+def test_mixed_format_album(editor, tmp_path):
+    paths = []
+    for i, ext in enumerate(("m4a", "mp3", "flac"), 1):
+        path = make(tmp_path / f"{i}.{ext}")
+        t = Track.load(path)
+        t.set("album", "Album")
+        t.set("track", str(i))
+        t.set("genre", "Soundtrack")
+        t.set("artists", ("June Ellis", "Eli Reed", "Mia Lane"))
+        t.set("cover", art())
+        if ext == "flac":
+            t.set("synced", "[00:00.100]First line")
+        t.save()
+        paths.append(path)
     editor.add(paths)
     assert len(editor.tracks) == 3
     assert editor.inputs["genre"].text() == "Soundtrack"
-    assert editor.inputs["artists"].values == ("Anika Rao", "Kiran Dev", "Siri Varma")
+    assert editor.inputs["artists"].values == ("June Ellis", "Eli Reed", "Mia Lane")
     assert not editor.cover_image.isNull()
     editor.list.setCurrentRow(2)
     assert editor.active == "synced" and editor.lyrics.toPlainText().startswith("[00:")
